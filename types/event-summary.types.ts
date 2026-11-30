@@ -27,7 +27,7 @@ export type EventSummary = {
 		access_type: EventAccessType;
 		is_private: boolean;
 		place_tba: boolean;
-		joined_count: number;
+		people_in: number;
 		starts_at: string | null;
 		ends_at: string | null;
 		doors_open_at: string | null;

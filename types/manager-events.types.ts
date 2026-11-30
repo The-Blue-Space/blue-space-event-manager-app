@@ -23,9 +23,9 @@ export type ManagerEvent = {
 	tickets_sold: number;
 	/** null when a ticket type is unlimited or none is on sale */
 	tickets_total: number | null;
-	/** invited or joined */
+	/** on the guest list: invited or going */
 	guests_in: number;
-	guests_joined: number;
+	guests_going: number;
 	/** asked to join and waiting for the organizer */
 	guests_waiting: number;
 	/** photos and videos in the album that guests can see */

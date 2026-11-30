@@ -22,7 +22,7 @@ export async function development(eventId: string): Promise<EventSummary> {
 			access_type: "ticket-based",
 			is_private: false,
 			place_tba: false,
-			joined_count: 0,
+			people_in: 0,
 			starts_at: null,
 			ends_at: null,
 			doors_open_at: null,
