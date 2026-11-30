@@ -87,7 +87,7 @@ function KeyNumber({ event }: { event: ManagerEvent }) {
 		return (
 			<div className="grid justify-items-start gap-0.5">
 				<p className="text-[14px] text-auth-muted">
-					{tickets ? <>{strong(event.tickets_sold)} tickets sold</> : <>{strong(event.guests_joined)} joined</>}
+					{tickets ? <>{strong(event.tickets_sold)} tickets sold</> : <>{strong(event.guests_going)} said yes</>}
 				</p>
 				{event.photos > 0 && (
 					<Link
@@ -119,7 +119,7 @@ function KeyNumber({ event }: { event: ManagerEvent }) {
 	return (
 		<div className="grid justify-items-start gap-1">
 			<p className="text-[14px] text-auth-muted">
-				{invited ? <>{strong(event.guests_in)} invited</> : <>{strong(event.guests_joined)} joined</>}
+				{invited ? <>{strong(event.guests_in)} invited</> : <>{strong(event.guests_going)} going</>}
 			</p>
 			{event.guests_waiting > 0 && <Pill tone="warning">{formatCount(event.guests_waiting)} waiting for you</Pill>}
 		</div>
@@ -148,7 +148,7 @@ export default function EventRow({ event }: { event: ManagerEvent }) {
 				<KeyNumber event={event} />
 			</div>
 			<div className="relative z-10 -mr-1.5 sm:mr-0">
-				<EventMenu event={{ ...event, joined_count: event.guests_joined }} />
+				<EventMenu event={{ ...event, people_in: event.guests_in }} />
 			</div>
 		</li>
 	);

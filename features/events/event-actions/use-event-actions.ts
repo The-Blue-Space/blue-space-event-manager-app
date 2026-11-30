@@ -13,8 +13,8 @@ export type ActionableEvent = {
 	status: EventStatus;
 	published: boolean;
 	has_sales: boolean;
-	/** People in: joined guests plus paid ticket holders. */
-	joined_count?: number;
+	/** People on the guest list: invited or going, plus paid ticket holders. */
+	people_in?: number;
 };
 
 /** The public page for an event, or "" while the site's address isn't configured. */
@@ -29,9 +29,9 @@ export function whyNotDeletable(event: ActionableEvent): string | null {
 
 /** Why a published event can't go back to draft, or null when it can. */
 export function whyNotUnpublishable(event: ActionableEvent): string | null {
-	const people = event.joined_count ?? 0;
-	if (people > 0) return `${people === 1 ? "1 person has" : `${people} people have`} joined, so it stays published. You can still edit it.`;
+	const people = event.people_in ?? 0;
 	if (event.has_sales) return "Tickets have been sold, so it stays published. You can still edit it.";
+	if (people > 0) return `${people === 1 ? "1 person is" : `${people} people are`} on the guest list, so it stays published. You can still edit it.`;
 	return null;
 }
 

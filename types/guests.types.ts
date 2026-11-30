@@ -2,8 +2,9 @@ import { EventAccessType } from "./event-summary.types";
 
 // Shape of GET /v1/events/:id/guests. Instants are RFC3339.
 
-export type GuestFilter = "all" | "waiting" | "invited" | "joined" | "declined" | "withdrawn" | "blocked";
-export type GuestStatus = "pending" | "invited" | "joined" | "rejected" | "retracted";
+export type GuestFilter = "all" | "waiting" | "invited" | "going" | "cant_go" | "declined" | "removed" | "blocked";
+/** Where someone stands: asked to join, invited (no reply yet), going, can't go, refused by the host, or removed by the host. */
+export type GuestStatus = "asked" | "invited" | "going" | "cant_go" | "refused" | "removed";
 
 export type Guest = {
 	/** participant id */
@@ -17,7 +18,7 @@ export type Guest = {
 	account_waiting: boolean;
 	status: GuestStatus;
 	is_blocked: boolean;
-	/** when they reached their current status: first paid ticket, joining, the invite or the block */
+	/** when they reached their current status: first paid ticket, saying yes, the invite or the block */
 	since: string;
 	/** when they first asked or were added */
 	asked: string;
@@ -25,16 +26,20 @@ export type Guest = {
 	tickets: { name: string; count: number }[];
 };
 
+/** The line above the list. `invited` is everyone the host invited, whatever they replied. */
+export type GuestSummary = { invited: number; going: number; cant_go: number; no_reply: number };
+
 export type GuestsPage = {
 	access_type: EventAccessType;
 	is_private: boolean;
 	counts: Record<GuestFilter, number>;
+	summary: GuestSummary;
 	/** everyone waiting for an answer, oldest first */
 	waiting: Guest[];
 	items: Guest[];
-	total: number;
 	page: number;
 	limit: number;
+	total: number;
 };
 
 /** Someone found by email or username, ready to invite. `isNew` is an email nobody on Blue Space uses yet: their id is `new:<email>`. */

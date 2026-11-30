@@ -10,7 +10,7 @@ import { findPerson, invitePeople } from "@/services/guests";
 import useAppSelector from "@/store/hooks";
 import { EventAccessType } from "@/types/event-summary.types";
 import { Invitee } from "@/types/guests.types";
-import { Avatar } from "./ui";
+import Avatar from "./components/avatar";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -20,13 +20,14 @@ type InviteSheetProps = {
 	eventId: string;
 	eventTitle: string;
 	accessType: EventAccessType;
+	published: boolean;
 	onInvited: () => void;
 };
 
 type Picked = Invitee & { problem?: string };
 
 /** Add people by email or username, see what each gets, and send every invite at once. */
-export default function InviteSheet({ open, onClose, eventId, eventTitle, accessType, onInvited }: InviteSheetProps) {
+export default function InviteSheet({ open, onClose, eventId, eventTitle, accessType, published, onInvited }: InviteSheetProps) {
 	const { managerProfile } = useAppSelector("manager_profile");
 	const { account } = useAppSelector("account");
 	const organizer = managerProfile?.name ?? "you";
@@ -90,10 +91,17 @@ export default function InviteSheet({ open, onClose, eventId, eventTitle, access
 		try {
 			const results = await invitePeople(eventId, people.map((person) => (person.isNew && person.email ? { email: person.email } : { id: person.id })));
 			// One result per person, in the order sent
-			const failed = new Map(results.flatMap((result, index) => (result.error && people[index] ? [[people[index].id, result.error] as const] : [])));
+			const failed = new Map(
+				results.flatMap((result, index) => {
+					const problem = result.already_on_list ? "already_on_list" : result.error;
+					return problem && people[index] ? [[people[index].id, problem] as const] : [];
+				})
+			);
 			const sent = people.length - failed.size;
 			if (sent > 0) {
-				toast.success(sent === 1 ? "Invite sent. We emailed them." : `${sent} invites sent. We emailed each of them.`);
+				const emailed = published ? (sent === 1 ? "We emailed them." : "We emailed each of them.") : "We’ll email them when you publish.";
+				const verb = published ? "sent" : "saved";
+				toast.success(`${sent === 1 ? `Invite ${verb}.` : `${sent} invites ${verb}.`} ${emailed}`);
 				onInvited();
 			}
 			if (failed.size === 0) {
@@ -112,7 +120,7 @@ export default function InviteSheet({ open, onClose, eventId, eventTitle, access
 
 	const whatTheyGet =
 		accessType === "individual"
-			? `Each person gets an email from ${organizer} with the event details and their own code to get in. The code is in their Blue Space app too.`
+			? `Each person gets an email from ${organizer} with the event details and their own code to get in.`
 			: `Each person gets an email from ${organizer} with the event details.`;
 	const anyoneNew = people.some((person) => person.isNew);
 
@@ -211,9 +219,9 @@ export default function InviteSheet({ open, onClose, eventId, eventTitle, access
 
 function describeFailure(error: string) {
 	const lower = error.toLowerCase();
-	if (lower.includes("already joined")) return "Already a guest.";
-	if (lower.includes("already invited") || lower.includes("already been invited")) return "Already invited.";
-	if (lower.includes("capacity")) return "The event is full.";
+	if (error === "already_on_list") return "Already on the list.";
+	if (lower.includes("blocked")) return "You blocked this person. Unblock them to invite them.";
+	if (lower.includes("full")) return "The guest list is full.";
 	if (lower.includes("deleted")) return "This email belonged to a deleted Blue Space account.";
 	return "We couldn’t invite them. Try again.";
 }

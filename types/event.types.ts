@@ -54,7 +54,8 @@ export type Event = {
 	place_tba: boolean;
 	address_reveal_minutes?: number | null;
 	address_shown_at?: string | null;
-	joined_count?: number;
+	/** people on the guest list, ticket holders included (managers only) */
+	people_in?: number;
 	enable_downloads: boolean;
 	allow_individual_upload: boolean;
 	allow_professional_upload: boolean;
