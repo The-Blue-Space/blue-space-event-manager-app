@@ -2,7 +2,7 @@
 import * as React from "react";
 import { Search, X } from "lucide-react";
 
-export default function SearchBox({ value, onChange, label }: { value: string; onChange: (value: string) => void; label: string }) {
+export default function SearchBox({ value, onChange, label, placeholder = "Search by name or username" }: { value: string; onChange: (value: string) => void; label: string; placeholder?: string }) {
 	const [draft, setDraft] = React.useState(value);
 	React.useEffect(() => setDraft(value), [value]);
 	React.useEffect(() => {
@@ -16,7 +16,7 @@ export default function SearchBox({ value, onChange, label }: { value: string; o
 			<input
 				type="search"
 				aria-label={label}
-				placeholder="Search by name or username"
+				placeholder={placeholder}
 				value={draft}
 				onChange={(e) => setDraft(e.target.value)}
 				className="h-10 w-full rounded-lg border border-auth-field bg-white pl-10 pr-10 text-[14px] font-medium text-auth-ink placeholder:text-auth-placeholder hover:border-auth-field-hover focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/15 [&::-webkit-search-cancel-button]:hidden"
