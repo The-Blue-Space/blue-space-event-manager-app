@@ -3,7 +3,7 @@ import * as React from "react";
 import { EventTicket, EventTicketAddon, EventTicketPromo } from "@/types/event-ticket.types";
 import { promoSummary } from "./discount-sheet";
 import { dayMonth, instant, shortWhen } from "./format";
-import { priceLabel } from "./ticket-status";
+import { addonSub, priceLabel } from "./ticket-status";
 import {
 	AddButton,
 	EmptyBox,
@@ -204,7 +204,7 @@ export function AddonsSection({ addons, tickets, published, busyId, onAdd, onEdi
 						return {
 							id: addon.id,
 							name: addon.name,
-							sub: addon.ticket_ids?.length ? `With ${names || "chosen ticket types"}` : "On its own, to anyone",
+							sub: addonSub(addon, names),
 							price: priceLabel(addon),
 							status: windowStatus(
 								addon.is_active,

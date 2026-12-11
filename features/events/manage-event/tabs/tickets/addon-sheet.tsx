@@ -11,6 +11,7 @@ import addEventAddon from "@/services/events/event-addons/add-event-addon";
 import updateEventAddon from "@/services/events/event-addons/update-event-addon";
 import { EventTicket, EventTicketAddon, EventTicketType } from "@/types/event-ticket.types";
 import DateTimeField from "../basic-info/date-time-field";
+import FeeModes, { FeeMode } from "./fee-modes";
 import { koboToDigits, toKobo } from "./format";
 import { endOptions, NEW_WINDOW, readWindow, startOptions, Window, windowErrors, windowPayload } from "./sales-window";
 import { CheckRow, fixMessage, KindCards, NumberInput, Sheet, SwitchRow } from "./ui";
@@ -30,6 +31,7 @@ type Form = {
 	kind: EventTicketType;
 	name: string;
 	price: string;
+	feeMode: FeeMode;
 	description: string;
 	who: Who;
 	ticketIds: string[];
@@ -43,6 +45,7 @@ const blank = (tickets: EventTicket[]): Form => ({
 	kind: "paid",
 	name: "",
 	price: "",
+	feeMode: "absorb",
 	description: "",
 	who: tickets.length ? "tickets" : "anyone",
 	ticketIds: tickets.map((ticket) => ticket.id),
@@ -56,6 +59,7 @@ const fromAddon = (addon: EventTicketAddon, times: TicketsData["times"]): Form =
 	kind: addon.type,
 	name: addon.name,
 	price: addon.type === "paid" ? koboToDigits(addon.price) : "",
+	feeMode: addon.absolve_fee ? "absorb" : "top",
 	description: addon.description ?? "",
 	who: addon.ticket_ids?.length ? "tickets" : "anyone",
 	ticketIds: addon.ticket_ids ?? [],
@@ -141,6 +145,7 @@ export default function AddonSheet({ state, onClose, data, eventId, eventTitle }
 			ticket_ids: form.who === "tickets" ? form.ticketIds : addon ? [] : null,
 			total_quantity: form.unlimited ? null : qty,
 			unlimited_quantity: form.unlimited,
+			absolve_fee: form.kind === "paid" && form.feeMode === "absorb",
 			is_active: form.selling,
 			...windowPayload(form.window, times, kept),
 		};
@@ -241,15 +246,18 @@ export default function AddonSheet({ state, onClose, data, eventId, eventTitle }
 			</Field>
 
 			{form.kind === "paid" && (
-				<Field id="addon-price" label="Price" error={errors.price}>
-					<NumberInput
-						{...controlProps("addon-price", { error: errors.price })}
-						prefix="₦"
-						placeholder="0"
-						value={form.price}
-						onChange={(value) => set("price", value)}
-					/>
-				</Field>
+				<>
+					<Field id="addon-price" label="Price" error={errors.price}>
+						<NumberInput
+							{...controlProps("addon-price", { error: errors.price })}
+							prefix="₦"
+							placeholder="0"
+							value={form.price}
+							onChange={(value) => set("price", value)}
+						/>
+					</Field>
+					<FeeModes name="addon-fee" price={price} value={form.feeMode} onChange={(mode) => set("feeMode", mode)} />
+				</>
 			)}
 
 			<Field

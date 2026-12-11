@@ -12,6 +12,7 @@ type Parameters = {
 	ticket_ids: string[] | null;
 	total_quantity?: number | null;
 	unlimited_quantity?: boolean;
+	absolve_fee: boolean;
 	sales_start_date: string;
 	sales_start_time?: string | null;
 	sales_end_date?: string | null;
@@ -38,6 +39,7 @@ export async function development(params: Parameters): Promise<Response> {
 			price: params.price,
 			currency_id: params.currency_id,
 			is_active: params.is_active,
+			absolve_fee: params.absolve_fee,
 			sales_start_date: params.sales_start_date,
 			sales_start_time: params.sales_start_time || null,
 			sales_end_date: params.sales_end_date || null,
