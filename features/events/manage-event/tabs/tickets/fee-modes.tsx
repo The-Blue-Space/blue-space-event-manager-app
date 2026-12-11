@@ -1,33 +1,25 @@
 import classNames from "classnames";
-import { KOBO_PER_NAIRA, nairaFromKoboExact } from "./format";
+import { nairaFromKoboExact } from "./format";
+import useFeePreview from "./use-fee-preview";
 
 export type FeeMode = "absorb" | "top";
-export type FeeRates = { service: number; processing: number };
-
-/** The Blue Space fee in kobo on a price in kobo, rounded half up to whole kobo: the same sum checkout charges. */
-export const feeFor = (priceKobo: number, rates: FeeRates) => {
-	const basisPoints = Math.round((rates.service + rates.processing) * 100);
-	return Math.floor((priceKobo * basisPoints + 5000) / 10000);
-};
-
-const pct = (value: number) => `${Number(value.toFixed(2))}%`;
 
 type FeeModesProps = {
+	/** Radio group name, so two sheets never share one. */
+	name: string;
 	/** Whole naira; 0 while the price is empty. */
 	price: number;
-	rates: FeeRates | null;
 	value: FeeMode;
 	onChange: (value: FeeMode) => void;
 };
 
-/** "Who pays the Blue Space fee?": what guests pay and what the organizer gets for each choice. */
-export default function FeeModes({ price, rates, value, onChange }: FeeModesProps) {
-	const priceKobo = price * KOBO_PER_NAIRA;
-	const fee = rates ? feeFor(priceKobo, rates) : 0;
-	const show = (kobo: number) => (price && rates ? nairaFromKoboExact(kobo) : "—");
+/** "Who pays the Blue Space fee?": what guests pay and what the organizer gets for each choice, from the server. */
+export default function FeeModes({ name, price, value, onChange }: FeeModesProps) {
+	const preview = useFeePreview(price);
+	const show = (kobo?: number) => (kobo === undefined ? "—" : nairaFromKoboExact(kobo));
 	const modes: { key: FeeMode; title: string; guests: string; you: string }[] = [
-		{ key: "absorb", title: "Take it from my price", guests: show(priceKobo), you: show(priceKobo - fee) },
-		{ key: "top", title: "Add it on top for guests", guests: show(priceKobo + fee), you: show(priceKobo) },
+		{ key: "absorb", title: "Take it from my price", guests: show(preview?.take_from_price.guests_pay_kobo), you: show(preview?.take_from_price.you_get_kobo) },
+		{ key: "top", title: "Add it on top for guests", guests: show(preview?.add_on_top.guests_pay_kobo), you: show(preview?.add_on_top.you_get_kobo) },
 	];
 
 	return (
@@ -48,7 +40,7 @@ export default function FeeModes({ price, rates, value, onChange }: FeeModesProp
 						>
 							<input
 								type="radio"
-								name="fee-mode"
+								name={name}
 								value={mode.key}
 								checked={checked}
 								onChange={() => onChange(mode.key)}
@@ -76,12 +68,7 @@ export default function FeeModes({ price, rates, value, onChange }: FeeModesProp
 					);
 				})}
 			</div>
-			{rates && (
-				<p className="text-[12.5px] leading-[1.45] text-auth-muted">
-					The fee is {pct(rates.service + rates.processing)} of the price: {pct(rates.service)} Blue Space service and{" "}
-					{pct(rates.processing)} card processing.
-				</p>
-			)}
+			<p className="text-[12.5px] leading-[1.45] text-auth-muted">The fee is 5% of the price (at most ₦5,000 a ticket) plus card processing.</p>
 		</fieldset>
 	);
 }

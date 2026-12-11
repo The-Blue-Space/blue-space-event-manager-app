@@ -4,10 +4,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import getEventAddons from "@/services/events/event-addons/get-event-addons";
 import getEventTicketPromos from "@/services/events/event-ticket-promos/get-event-ticket-promos";
 import getEventTickets from "@/services/events/event-tickets/get-event-tickets";
-import getFeeBreakdown from "@/services/events/event-tickets/get-fee-breakdown";
 import getEventSummary from "@/services/events/get-event-summary";
 import useAppSelector from "@/store/hooks";
-import { FeeRates } from "./fee-modes";
 import { instant } from "./format";
 import { EventTimes } from "./sales-window";
 
@@ -31,13 +29,6 @@ export default function useTickets(eventId: string) {
 		queryKey: ["event-addons", eventId],
 		queryFn: () => getEventAddons({ event_Id: eventId }),
 	});
-	// The server's fee calculator holds the percentages; any price gives them back.
-	const fees = useQuery({
-		queryKey: ["ticket-fee-rates", eventId, currencyId],
-		queryFn: () => getFeeBreakdown({ event_id: eventId, price: 100, currency_id: currencyId as string }),
-		enabled: Boolean(currencyId),
-		staleTime: Infinity,
-	});
 
 	const event = summary.data?.event;
 	const times: EventTimes = React.useMemo(
@@ -55,10 +46,6 @@ export default function useTickets(eventId: string) {
 		for (const tier of summary.data?.sales.tiers ?? []) map.set(tier.id, tier.sold);
 		return map;
 	}, [summary.data]);
-
-	const rates: FeeRates | null = fees.data
-		? { service: fees.data.service_fee.percentage, processing: fees.data.processing_fee.percentage }
-		: null;
 
 	const refresh = React.useCallback(() => {
 		for (const key of [
@@ -85,7 +72,6 @@ export default function useTickets(eventId: string) {
 		addonsQuery: addons,
 		sold,
 		revenueKobo: summary.data?.sales.revenue_kobo ?? 0,
-		rates,
 		currencyId,
 		refresh,
 	};

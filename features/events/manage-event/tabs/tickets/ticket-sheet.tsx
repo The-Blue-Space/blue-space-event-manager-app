@@ -94,7 +94,7 @@ type TicketSheetProps = {
 };
 
 export default function TicketSheet({ state, onClose, data, eventId, eventTitle, onRemove }: TicketSheetProps) {
-	const { times, rates, sold: soldById, currencyId, refresh } = data;
+	const { times, sold: soldById, currencyId, refresh } = data;
 	const ticket = state.ticket;
 	const sold = ticket ? (soldById.get(ticket.id) ?? 0) : 0;
 	const [tried, setTried] = React.useState(false);
@@ -169,7 +169,8 @@ export default function TicketSheet({ state, onClose, data, eventId, eventTitle,
 			total_quantity: form.unlimited ? null : qty,
 			unlimited_quantity: form.unlimited,
 			perks: form.perks,
-			absolve_fee: form.feeMode === "absorb",
+			// Donations always put the fee on top.
+			absolve_fee: form.kind === "paid" && form.feeMode === "absorb",
 			...windowPayload(form.window, times, kept),
 		};
 
@@ -275,7 +276,7 @@ export default function TicketSheet({ state, onClose, data, eventId, eventTitle,
 							</p>
 						)}
 					</div>
-					<FeeModes price={price} rates={rates} value={form.feeMode} onChange={(mode) => set("feeMode", mode)} />
+					<FeeModes name="ticket-fee" price={price} value={form.feeMode} onChange={(mode) => set("feeMode", mode)} />
 				</>
 			)}
 

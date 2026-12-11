@@ -1,4 +1,4 @@
-import { EventTicket } from "@/types/event-ticket.types";
+import { EventTicket, EventTicketAddon } from "@/types/event-ticket.types";
 import { dayMonth, instant, nairaFromKobo, shortWhen } from "./format";
 import { EventTimes, readWindow } from "./sales-window";
 import { PillTone } from "./ui";
@@ -63,4 +63,11 @@ export function ticketSub(ticket: EventTicket) {
 	return [first, ticket.maximum_quantity ? `Up to ${ticket.maximum_quantity} per order` : null]
 		.filter(Boolean)
 		.join(" · ");
+}
+
+/** "With Regular, VIP · Fee added for guests" */
+export function addonSub(addon: EventTicketAddon, ticketNames: string) {
+	const who = addon.ticket_ids?.length ? `With ${ticketNames || "chosen ticket types"}` : "On its own, to anyone";
+	const fee = addon.type === "paid" ? (addon.absolve_fee ? "Fee from your price" : "Fee added for guests") : null;
+	return [who, fee].filter(Boolean).join(" · ");
 }

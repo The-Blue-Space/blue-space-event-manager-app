@@ -49,6 +49,8 @@ export type EventTicketAddon = {
 	price: number | null;
 	currency_id: string | null;
 	is_active: boolean;
+	/** true: the Blue Space fee comes out of the price; false: it's added on top for guests */
+	absolve_fee?: boolean;
 	sales_start_date: string;
 	sales_start_time?: string | null;
 	sales_end_date?: string | null;
